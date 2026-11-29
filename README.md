@@ -50,13 +50,32 @@ No build tools or dependencies are required. You can run the app in either of tw
 | Re-load a previous draw | Click any row under **Recent Starters** |
 | Toggle Light / Dark theme | Click the moon/sun icon in the top-right header |
 
+## Deploying to GitHub Pages
+
+This repository includes a GitHub Actions workflow (`.github/workflows/deploy-pages.yml`) that automatically publishes the static app to GitHub Pages.
+
+### One-Time Repository Setup
+
+1. Push this repository to GitHub on the `main` branch.
+2. In your GitHub repository, go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+
+### Deployment Behavior
+
+- **Automatic**: Every push to `main` stages the static site files (`index.html`, `styles.css`, `app.js`, `dictionary.js`) and deploys them to GitHub Pages.
+- **Manual**: You can also trigger a deployment anytime from the **Actions** tab by selecting **Deploy to GitHub Pages** and clicking **Run workflow**.
+- Once the workflow completes, the live site URL (e.g. `https://<username>.github.io/<repo>/`) is shown in the workflow run summary and under **Settings → Pages**.
+
 ## Project Structure
 
 ```text
 WordleStarter/
-├── index.html      # App markup, header, Wordle stage, history board, and dictionary modal
-├── styles.css      # Authentic Wordle styling, 3D tile flip animations, and Light/Dark themes
-├── app.js          # Random word/color selection, flip animation, history, search, and UI controls
-├── dictionary.js   # Full 14,855-word official valid Wordle guess list and category classifier
-└── README.md       # Project documentation
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml  # GitHub Actions workflow to deploy to GitHub Pages
+├── index.html                # App markup, header, Wordle stage, history board, and dictionary modal
+├── styles.css                # Authentic Wordle styling, 3D tile flip animations, and Light/Dark themes
+├── app.js                    # Random word/color selection, flip animation, history, search, and UI controls
+├── dictionary.js             # Full 14,855-word official valid Wordle guess list and category classifier
+└── README.md                 # Project documentation
 ```
