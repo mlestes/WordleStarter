@@ -64,7 +64,7 @@ This repository includes a GitHub Actions workflow (`.github/workflows/deploy-pa
 
 - **Automatic**: Every push to `main` stages the static site files (`index.html`, `styles.css`, `app.js`, `dictionary.js`) and deploys them to GitHub Pages.
 - **Manual**: You can also trigger a deployment anytime from the **Actions** tab by selecting **Deploy to GitHub Pages** and clicking **Run workflow**.
-- Once the workflow completes, the live site URL (e.g. `https://<username>.github.io/<repo>/`) is shown in the workflow run summary and under **Settings → Pages**.
+- Once the workflow completes, the live site URL (e.g. `https://mlestes.github.io/WordleStarter/`) is shown in the workflow run summary and under **Settings → Pages**.
 
 ## Project Structure
 
