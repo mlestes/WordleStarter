@@ -344,7 +344,7 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 340px;
+  max-width: 392px;
 }
 
 .btn-primary {
@@ -371,19 +371,20 @@ body {
 
 .secondary-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
   width: 100%;
 }
 
 .btn-secondary {
-  padding: 10px 14px;
+  padding: 10px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--surface);
   color: var(--text);
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
@@ -673,6 +674,14 @@ kbd {
 
   .wordle-row {
     gap: 6px;
+  }
+
+  .secondary-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .secondary-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .mini-tile {

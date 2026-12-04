@@ -14,8 +14,8 @@ A lightweight, zero-dependency web app that draws random 5-letter starting words
   - **Uncommon Letters** — 1,253 valid guesses containing `Q`, `X`, `Z`, or `J`
 - **Authentic Wordle Guess Reveal**  
   Each letter is independently assigned a random tile color (**Green** = Correct, **Yellow** = Present, **Grey** = Absent) and revealed with a sequential 3D tile-flip animation, along with a category badge and color breakdown.
-- **Re-roll Colors & Copy Grid**  
-  Keep the current starter word while randomizing its tile colors again, or copy the word and Wordle emoji row (e.g. `🟩🟨⬛🟨🟩`) to your clipboard.
+- **Re-roll Colors, Copy Grid & Export PNG**  
+  Keep the current starter word while randomizing its tile colors again, copy the word and Wordle emoji row (e.g. `🟩🟨⬛🟨🟩`) to your clipboard, or export the generated tiles as a high-resolution PNG with a transparent background.
 - **Recent Starters Board**  
   Tracks your last 6 rolls as clickable mini Wordle rows so you can quickly revisit earlier draws.
 - **Searchable Dictionary Browser**  
@@ -46,6 +46,7 @@ No build tools or dependencies are required. You can run the app in either of tw
 | Filter word pool | Click **All**, **Top Optimal**, **Vowel-Heavy**, or **Uncommon Letters** |
 | Randomize tile colors for current word | Click **Re-roll Colors** |
 | Copy word + emoji tiles | Click **Copy Grid** |
+| Export tiles as a transparent PNG | Click **Export PNG** |
 | Browse or search valid words | Click **Dictionary 14,855** in the top-left header (`Esc` to close) |
 | Re-load a previous draw | Click any row under **Recent Starters** |
 | Toggle Light / Dark theme | Click the moon/sun icon in the top-right header |

@@ -21,6 +21,7 @@
   const randomBtn = document.getElementById("random-btn");
   const rerollColorsBtn = document.getElementById("reroll-colors-btn");
   const copyBtn = document.getElementById("copy-btn");
+  const exportPngBtn = document.getElementById("export-png-btn");
   const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
 
   const historySection = document.getElementById("history-section");
@@ -112,6 +113,7 @@
 
     rerollColorsBtn.disabled = false;
     copyBtn.disabled = false;
+    exportPngBtn.disabled = false;
 
     // Show letters immediately, then flip each tile sequentially to reveal color
     tiles.forEach((tile, i) => {
@@ -223,6 +225,132 @@
       showToast("Copied to clipboard!");
     } catch {
       showToast(`${currentRoll.word} ${emojis}`);
+    }
+  }
+
+  function drawRoundedRect(ctx, x, y, width, height, radius) {
+    if (typeof ctx.roundRect === "function") {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.closePath();
+      return;
+    }
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function renderTilesToCanvas(roll) {
+    const scale = 4;
+    const tileSize = 72;
+    const gap = 8;
+    const radius = 2;
+    const tileCount = roll.word.length;
+
+    const logicalWidth = tileCount * tileSize + (tileCount - 1) * gap;
+    const logicalHeight = tileSize;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = logicalWidth * scale;
+    canvas.height = logicalHeight * scale;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    // Keep background completely transparent
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scale, scale);
+
+    const rootStyles = getComputedStyle(document.documentElement);
+    const bodyStyles = getComputedStyle(document.body);
+    const stateColors = {
+      correct: rootStyles.getPropertyValue("--tile-correct").trim() || "#6aaa64",
+      present: rootStyles.getPropertyValue("--tile-present").trim() || "#c9b458",
+      absent: rootStyles.getPropertyValue("--tile-absent").trim() || "#787c7e",
+    };
+    const textColor = rootStyles.getPropertyValue("--tile-text").trim() || "#ffffff";
+    const fontFamily =
+      bodyStyles.fontFamily ||
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+    ctx.font = `700 36px ${fontFamily}`;
+    ctx.textAlign = "center";
+
+    // Optically center uppercase glyphs using a shared cap-height baseline
+    ctx.textBaseline = "alphabetic";
+    const capMetrics = ctx.measureText("H");
+    const hasExactMetrics =
+      typeof capMetrics.actualBoundingBoxAscent === "number" &&
+      capMetrics.actualBoundingBoxAscent > 0 &&
+      typeof capMetrics.actualBoundingBoxDescent === "number";
+    const textY = hasExactMetrics
+      ? tileSize / 2 +
+        (capMetrics.actualBoundingBoxAscent - capMetrics.actualBoundingBoxDescent) / 2
+      : tileSize / 2;
+    if (!hasExactMetrics) {
+      ctx.textBaseline = "middle";
+    }
+
+    for (let i = 0; i < tileCount; i++) {
+      const x = i * (tileSize + gap);
+      const y = 0;
+      const state = roll.states[i] || "absent";
+      const letter = roll.word[i].toUpperCase();
+
+      ctx.fillStyle = stateColors[state] || stateColors.absent;
+      drawRoundedRect(ctx, x, y, tileSize, tileSize, radius);
+      ctx.fill();
+
+      ctx.fillStyle = textColor;
+      ctx.fillText(letter, x + tileSize / 2, textY);
+    }
+
+    return canvas;
+  }
+
+  function triggerDownload(url, filename, shouldRevoke = false) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    if (shouldRevoke) {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
+
+  function handleExportPng() {
+    if (!currentRoll) return;
+    const canvas = renderTilesToCanvas(currentRoll);
+    if (!canvas) {
+      showToast("Unable to export PNG");
+      return;
+    }
+
+    const filename = `wordle-starter-${currentRoll.word.toLowerCase()}.png`;
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          showToast("Unable to export PNG");
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, filename, true);
+        showToast("Exported PNG!");
+      }, "image/png");
+    } else {
+      triggerDownload(canvas.toDataURL("image/png"), filename, false);
+      showToast("Exported PNG!");
     }
   }
 
@@ -351,6 +479,7 @@
   randomBtn.addEventListener("click", handleRandomSelection);
   rerollColorsBtn.addEventListener("click", handleRerollColors);
   copyBtn.addEventListener("click", handleCopyGrid);
+  exportPngBtn.addEventListener("click", handleExportPng);
 
   clearHistoryBtn.addEventListener("click", () => {
     history = [];
