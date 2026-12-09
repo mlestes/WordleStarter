@@ -219,12 +219,12 @@
   async function handleCopyGrid() {
     if (!currentRoll) return;
     const emojis = currentRoll.states.map((s) => STATE_EMOJI[s]).join("");
-    const text = `Wordle Starter: ${currentRoll.word}\n${emojis}`;
+    const text = `${currentRoll.word} ${emojis}`;
     try {
       await navigator.clipboard.writeText(text);
       showToast("Copied to clipboard!");
     } catch {
-      showToast(`${currentRoll.word} ${emojis}`);
+      showToast(text);
     }
   }
 
